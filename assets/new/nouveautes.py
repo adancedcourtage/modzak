@@ -8,7 +8,7 @@ COL = {  # clé: (fr, ar, pastille)
  'marine':('Bleu marine','أزرق كحلي','#1f2a44'), 'gris':('Gris','رمادي','#9b9b9b'), 'ecru':('Écru','أبيض عاجي','#ece3cf'),
  'bordeaux':('Bordeaux','خمري','#6b1e2b'),
 }
-SH=None  # tailles chaussures non communiquées
+SH=[40,41,42,43,44,45]  # pointures provisoires (patron 30/11), en attendant celles du client
 M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleurs)
  ('ab04','AB04','chaussures','mocassins',479,SH,'Mocassins en cuir à semelle épaisse','موكاسان جلد بنعل سميك',['marron','noir']),
  ('r330','R:330','chaussures','mocassins',479,SH,'Mocassins en cuir lisse','موكاسان جلد أملس',['noir']),
@@ -18,7 +18,7 @@ M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleur
  ('r985','R:985','chaussures','habillees',399,SH,'Richelieu vernis','ريشيليو لامع',['noir']),
  ('r05','R:05','chaussures','bottines',649,SH,'Bottines chukka en cuir','حذاء شوكا جلد',['marron','noir']),
  ('r1737','R:1737','chaussures','baskets',599,SH,'Sneakers en cuir','حذاء رياضي جلد',['camel','noir']),
- ('boss','Boss','chaussures','baskets',599,SH,'Baskets running','حذاء جري رياضي',['beige']),
+ ('boss','','chaussures','baskets',599,SH,'Baskets running','حذاء جري رياضي',['beige']),
  ('r734','R:734','chaussures','baskets',499,SH,'Baskets en nubuck semelle gomme','حذاء رياضي نوبوك بنعل مطاطي',['brun']),
  ('r013','R:013','chaussures','baskets',399,SH,'Derby sport en cuir','ديربي رياضي جلد',['noir']),
  ('drop6','R 48/58_52 DROP-6','costumes',None,1399,[46,48,50,52,54,56,58],'Costume croisé','بدلة بصفين من الأزرار',['noir','camel','olive']),
@@ -31,9 +31,9 @@ for mid,ref,cat,sub,price,sizes,fr,ar,cols in M:
         imgs=sorted((os.path.basename(f)[:-4] for f in glob.glob(f'{here}/{mid}-{c}-*.jpg') if not f.endswith('-s.jpg')), key=lambda x:int(x.rsplit('-',1)[1]))
         assert imgs, (mid,c)
         colors.append({'k':c,'fr':COL[c][0],'ar':COL[c][1],'hex':COL[c][2],'imgs':imgs})
-    p={'id':'n'+mid,'ref':ref,'cat':cat,'price':price,'fr':fr,'ar':ar,'colors':colors,
-       'dfr':f'Nouveauté en boutique. Réf. {ref}.'+(f' Disponible en {len(cols)} couleurs.' if len(cols)>1 else ''),
-       'dar':f'جديد في المتجر. المرجع {ref}.'+(f' متوفر بـ {len(cols)} ألوان.' if len(cols)>1 else '')}
+    p={'id':'n'+mid,**({'ref':ref} if ref else {}),'cat':cat,'price':price,'fr':fr,'ar':ar,'colors':colors,
+       'dfr':'Nouveauté en boutique.'+(f' Réf. {ref}.' if ref else '')+(f' Disponible en {len(cols)} couleurs.' if len(cols)>1 else ''),
+       'dar':'جديد في المتجر.'+(f' المرجع {ref}.' if ref else '')+(f' متوفر بـ {len(cols)} ألوان.' if len(cols)>1 else '')}
     if sub: p['sub']=sub
     if sizes: p['sizes']=sizes
     out.append(p)
