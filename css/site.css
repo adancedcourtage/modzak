@@ -202,3 +202,15 @@ h1,h2,h3,h4,p{margin:0}
 /* prix affiché (fiches avec un prix fourni par le client) */
 .product .meta .price{color:var(--ink);font-weight:700}
 .qv p.price{margin:0;font-size:24px;font-weight:700;color:var(--ink)}
+
+/* nouveautés : couleurs d'un même modèle */
+.product .dots{display:flex;gap:6px;margin:6px 0 2px}
+.product .dots span{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.qv .lbl-sm{font-size:13px;font-weight:600;margin-bottom:8px}
+.qv .swatches{display:flex;flex-wrap:wrap;gap:10px}
+.qv .swatches button{width:40px;height:40px;border-radius:50%;padding:4px;border:1.5px solid transparent;transition:border-color .2s}
+.qv .swatches button span{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.qv .swatches button[aria-checked=true]{border-color:var(--ink)}
+.drawer .itc{display:block;font-size:13px;color:var(--muted)}
+.product[data-id^="n"] .ph{background:#fff}
+.product[data-id^="n"] .ph img{object-fit:contain}

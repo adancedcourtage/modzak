@@ -3,7 +3,10 @@
 const WA = '212629942924';
 const IMG = 'assets/ig/';
 const DIR = { c: 'assets/client/', s: 'assets/shop/' };
-const src = (id, big) => DIR[id[0]] ? `${DIR[id[0]]}${id}${big ? '' : '-s'}.jpg` : `${IMG}${id}.jpg`;
+const src = (id, big) => id.includes('-') ? `assets/new/${id}${big ? '' : '-s'}.jpg` : DIR[id[0]] ? `${DIR[id[0]]}${id}${big ? '' : '-s'}.jpg` : `${IMG}${id}.jpg`;
+/* nouveautés : une fiche par modèle, chaque couleur a ses photos (la 1re = paire ou portée) */
+const colorOf = (p, k) => p.colors ? (p.colors.find(c => c.k === k) || p.colors[0]) : null;
+const cover = (p, k) => p.colors ? colorOf(p, k).imgs[0] : p.id;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
@@ -49,12 +52,13 @@ const PRODUCTS = [
 const SUB = { p6:'rayees', p10:'unies', p7:'polos', c01:'mocassins', c03:'mocassins', c04:'mocassins', c09:'mocassins', c10:'mocassins', p8:'mules' };
 PRODUCTS.forEach(p => { if (p.cat === 'polos') p.cat = 'mailles'; if (SUB[p.id]) p.sub = SUB[p.id]; else if (p.cat === 'chaussures' && p.id[0] === 'c') p.sub = 'habillees' });
 if (Array.isArray(window.MZ_SHOP)) PRODUCTS.push(...window.MZ_SHOP.filter(p => p && /^s\d{3}$/.test(p.id)));
+if (Array.isArray(window.MZ_NEW)) PRODUCTS.push(...window.MZ_NEW.filter(p => p && /^n[a-z0-9]+$/.test(p.id) && Array.isArray(p.colors) && p.colors.length && p.colors.every(c => Array.isArray(c.imgs) && c.imgs.length && c.imgs.every(i => /^[a-z0-9]+-[a-z]+-\d+$/.test(i)))));
 /* grille homogène : photos boutique d'abord, puis photos client, puis Instagram */
 /* règle du client : photo principale portée (mannequin/modèle) ou chaussures en paire ;
    les fiches sans photo conforme restent dans les données mais ne sont pas affichées */
 const HIDE = new Set(['p6','p10','p7','p4']);
 for (let i = PRODUCTS.length - 1; i >= 0; i--) if (PRODUCTS[i].hidden || HIDE.has(PRODUCTS[i].id)) PRODUCTS.splice(i, 1);
-const ORDER = { s: 0, c: 1, p: 2 };
+const ORDER = { n: -1, s: 0, c: 1, p: 2 };
 PRODUCTS.sort((a, b) => (ORDER[a.id[0]] ?? 3) - (ORDER[b.id[0]] ?? 3));
 const CATS = { all:['Tout','الكل'], costumes:['Costumes','بدلات'], vestes:['Vestes','سترات وجاكيتات'], chemises:['Chemises','قمصان'], mailles:['Pulls et polos','كنزات وبولو'], pantalons:['Pantalons','سراويل'], chaussures:['Chaussures','أحذية'] };
 
@@ -124,25 +128,27 @@ function applyLang() {
 /* ---------- sélection (envoyée en un message WhatsApp) ---------- */
 let sel = (Array.isArray(store.get('mz-sel', [])) ? store.get('mz-sel', []) : [])
   .filter(s => s && typeof s === 'object' && PRODUCTS.some(p => p.id === s.id))
-  .map(s => ({ id: s.id, size: PRODUCTS.find(p => p.id === s.id).sizes.map(String).includes(String(s.size)) ? String(s.size) : '' }));
+  .map(s => { const p = PRODUCTS.find(x => x.id === s.id); return { id: s.id, size: (p.sizes || []).map(String).includes(String(s.size)) ? String(s.size) : '', color: p.colors ? colorOf(p, s.color).k : '' } });
 const byId = id => PRODUCTS.find(p => p.id === id);
 const isSaved = id => sel.some(s => s.id === id);
+const colName = (p, k) => { const c = p.colors ? colorOf(p, k) : null; return c ? t(c.fr, c.ar) : '' };
+const line = (p, s) => `${t(p.fr, p.ar)}${p.ref ? ` (${t('réf.','مرجع')} ${p.ref})` : ''}${s.color ? `, ${t('couleur','اللون')} ${colName(p, s.color)}` : ''}${s.size ? `, ${t('taille','المقاس')} ${s.size}` : ''}`;
 function saveSel() { store.set('mz-sel', sel); updateCount(true); renderDrawer(); document.querySelectorAll('.save[data-id]').forEach(b => b.setAttribute('aria-pressed', isSaved(b.dataset.id))) }
 function toggle(id) {
   if (isSaved(id)) { sel = sel.filter(s => s.id !== id); toast(t('Retiré de votre sélection','حُذف من اختياراتك')) }
-  else { sel = sel.concat({ id, size: '' }); toast(t('Ajouté à votre sélection','أُضيف إلى اختياراتك')) }
+  else { const p = byId(id); sel = sel.concat({ id, size: '', color: p.colors ? p.colors[0].k : '' }); toast(t('Ajouté à votre sélection','أُضيف إلى اختياراتك')) }
   saveSel();
 }
 function updateCount(bump) { const c = document.getElementById('count'); if (!c) return; c.textContent = sel.length; if (bump) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump') } }
 function selMessage() {
   return t('Bonjour Modzak, voici ma sélection :\n','مرحباً مودزاك، هذه اختياراتي:\n') +
-    sel.map(s => `- ${t(byId(s.id).fr, byId(s.id).ar)}${s.size ? ` (${t('taille','المقاس')} ${s.size})` : ''}`).join('\n') +
+    sel.map(s => `- ${line(byId(s.id), s)}`).join('\n') +
     t('\nPouvez-vous me donner les prix et la disponibilité ?','\nما الأثمنة والمقاسات المتوفرة؟');
 }
 function renderDrawer() {
   const d = document.getElementById('drawer');
   d.innerHTML = `<header><h2 id="dt">${t('Ma sélection','اختياراتي')}</h2><button class="x" data-close aria-label="${t('Fermer','إغلاق')}">×</button></header>
-  <div class="list">${sel.length ? sel.map(s => { const p = byId(s.id); return `<div class="item"><img src="${src(p.id)}" alt=""><div><b>${t(p.fr,p.ar)}</b><select data-size="${p.id}" aria-label="${t('Taille','المقاس')}"><option value="">${t('Taille ?','المقاس؟')}</option>${p.sizes.map(z=>`<option ${String(z)===String(s.size)?'selected':''}>${z}</option>`).join('')}</select></div><button class="rm" data-rm="${p.id}">${t('Retirer','حذف')}</button></div>` }).join('')
+  <div class="list">${sel.length ? sel.map(s => { const p = byId(s.id); return `<div class="item"><img src="${src(cover(p, s.color))}" alt=""><div><b>${t(p.fr,p.ar)}</b>${s.color ? `<span class="itc">${colName(p, s.color)}</span>` : ''}${p.sizes ? `<select data-size="${p.id}" aria-label="${t('Taille','المقاس')}"><option value="">${t('Taille ?','المقاس؟')}</option>${p.sizes.map(z=>`<option ${String(z)===String(s.size)?'selected':''}>${z}</option>`).join('')}</select>` : ''}</div><button class="rm" data-rm="${p.id}">${t('Retirer','حذف')}</button></div>` }).join('')
     : `<p class="empty">${t('Votre sélection est vide. Touchez le cœur sur une pièce pour l’ajouter, puis envoyez tout en un message.','اختياراتك فارغة. اضغط على القلب لإضافة قطعة ثم أرسل الكل في رسالة واحدة.')}<br><br><a href="collection.html">${t('Voir la collection','شاهد المجموعة')}</a></p>`}</div>
   ${sel.length ? `<footer><a class="btn" target="_blank" rel="noopener" href="${wa(selMessage())}">${t('Envoyer ma sélection sur WhatsApp','أرسل اختياراتي عبر واتساب')}</a><p style="font-size:13px;color:var(--muted)">${t('Le prix et la disponibilité vous sont confirmés par message.','نؤكد لك الثمن والتوفر في رسالة.')}</p></footer>` : ''}`;
 }
@@ -153,32 +159,41 @@ function openLayer(id) { lastFocus = document.activeElement; const el = document
 function closeLayers() { const was = document.querySelector('.drawer.on,.qv.on'); ['drawer','qv'].forEach(id => { const el = document.getElementById(id); el.classList.remove('on'); el.setAttribute('aria-hidden','true'); el.inert = true }); document.getElementById('scrim').classList.remove('on'); behind(false); if (!document.body.classList.contains('nav-open')) lenis?.start(); if (was) lastFocus?.focus?.() }
 
 /* ---------- aperçu produit ---------- */
-function quickView(id) {
-  const p = byId(id); let size = '';
+function quickView(id, k) {
+  const p = byId(id); let size = '', col = p.colors ? colorOf(p, k).k : '';
   const q = document.getElementById('qv');
+  const gal = () => p.colors ? colorOf(p, col).imgs : p.gal;
+  const thumbs = () => { const g = gal(); return g && g.length > 1 ? `<div class="thumbs" role="group" aria-label="${t('Photos','الصور')}">${g.map((x,i)=>`<button data-g="${x}" aria-pressed="${i===0}" aria-label="${t('Photo','صورة')} ${i+1}"><img src="${src(x)}" alt=""></button>`).join('')}</div>` : '' };
   q.innerHTML = `<button class="x" data-close aria-label="${t('Fermer','إغلاق')}">×</button>
-  <div class="pic"><img id="qvimg" src="${src(p.id,1)}" alt="${t(p.fr,p.ar)}">${p.gal ? `<div class="thumbs" role="group" aria-label="${t('Photos','الصور')}">${p.gal.map((g,i)=>`<button data-g="${g}" aria-pressed="${i===0}" aria-label="${t('Photo','صورة')} ${i+1}"><img src="${src(g)}" alt=""></button>`).join('')}</div>` : ''}</div>
-  <div class="body"><span class="kicker">${CATS[p.cat][lang==='ar'?1:0]}</span><h2 class="display" id="qvt">${t(p.fr,p.ar)}</h2><p class="lead">${t(p.dfr,p.dar)}</p>
-  <div><p style="font-size:13px;font-weight:600;margin-bottom:8px">${t('Choisissez votre taille','اختر مقاسك')}</p><div class="sizes">${p.sizes.map(z=>`<button aria-pressed="false" data-z="${z}">${z}</button>`).join('')}</div></div>
+  <div class="pic"><img id="qvimg" src="${src(cover(p, col),1)}" alt="${t(p.fr,p.ar)}"><div id="qvth">${thumbs()}</div></div>
+  <div class="body"><span class="kicker">${CATS[p.cat][lang==='ar'?1:0]}${p.ref ? ` · ${t('Réf.','المرجع')} ${p.ref}` : ''}</span><h2 class="display" id="qvt">${t(p.fr,p.ar)}</h2><p class="lead">${t(p.dfr,p.dar)}</p>
+  ${p.colors ? `<div><p class="lbl-sm">${t('Couleur','اللون')} : <b id="qvcol">${colName(p, col)}</b></p><div class="swatches" role="radiogroup" aria-label="${t('Couleur','اللون')}">${p.colors.map(c=>`<button role="radio" aria-checked="${c.k===col}" data-c="${c.k}" title="${t(c.fr,c.ar)}" aria-label="${t(c.fr,c.ar)}"><span style="background:${c.hex}"></span></button>`).join('')}</div></div>` : ''}
+  ${p.sizes ? `<div><p class="lbl-sm">${t('Choisissez votre taille','اختر مقاسك')}</p><div class="sizes">${p.sizes.map(z=>`<button aria-pressed="false" data-z="${z}">${z}</button>`).join('')}</div></div>` : (p.colors ? `<p style="font-size:14px">${t('Pointure : à préciser sur WhatsApp.','المقاس: حدده عبر واتساب.')}</p>` : '')}
   ${p.price ? `<p class="price">${priceTxt(p)}</p><p style="font-size:14px">${t('Essayage possible en boutique.','القياس ممكن في المتجر.')}</p>` : `<p style="font-size:14px">${t('Prix sur WhatsApp. Essayage possible en boutique.','الثمن عبر واتساب. القياس ممكن في المتجر.')}</p>`}
   <div class="row"><a class="btn" id="qvwa" target="_blank" rel="noopener">${t('Commander sur WhatsApp','اطلب عبر واتساب')} ${ICON.arrow}</a><button class="btn alt" id="qvsave">${t('Ajouter à ma sélection','أضف إلى اختياراتي')}</button></div></div>`;
   const link = () => q.querySelector('#qvwa').href = wa(p.price
-    ? t(`Bonjour Modzak, je souhaite commander : ${p.fr}${size?` en taille ${size}`:''} (${p.price} DH). Est-il disponible ?`,`مرحباً مودزاك، أريد طلب ${p.ar}${size?` بمقاس ${size}`:''} (${p.price} درهم). هل هو متوفر؟`)
-    : t(`Bonjour Modzak, je souhaite commander : ${p.fr}${size?` en taille ${size}`:''}. Quel est le prix ?`,`مرحباً مودزاك، أريد طلب ${p.ar}${size?` بمقاس ${size}`:''}. ما الثمن؟`));
-  link();
-  q.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { q.querySelector('#qvimg').src = src(b.dataset.g, 1); q.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)) });
+    ? t(`Bonjour Modzak, je souhaite commander : ${line(p, { size, color: col })} à ${p.price} DH. Est-il disponible ?`,`مرحباً مودزاك، أريد طلب ${line(p, { size, color: col })} بثمن ${p.price} درهم. هل هو متوفر؟`)
+    : t(`Bonjour Modzak, je souhaite commander : ${line(p, { size, color: col })}. Quel est le prix ?`,`مرحباً مودزاك، أريد طلب ${line(p, { size, color: col })}. ما الثمن؟`));
+  const bindThumbs = () => q.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { q.querySelector('#qvimg').src = src(b.dataset.g, 1); q.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)) });
+  link(); bindThumbs();
+  /* clic sur une couleur : ses photos remplacent les précédentes */
+  q.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+    col = b.dataset.c; q.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-checked', x === b));
+    q.querySelector('#qvimg').src = src(cover(p, col), 1); q.querySelector('#qvth').innerHTML = thumbs(); q.querySelector('#qvcol').textContent = colName(p, col);
+    bindThumbs(); link();
+  });
   q.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { size = b.dataset.z; q.querySelectorAll('[data-z]').forEach(x => x.setAttribute('aria-pressed', x === b)); link() });
-  q.querySelector('#qvsave').onclick = () => { sel = sel.filter(s => s.id !== id).concat({ id, size }); toast(t('Ajouté à votre sélection','أُضيف إلى اختياراتك')); saveSel(); closeLayers() };
+  q.querySelector('#qvsave').onclick = () => { sel = sel.filter(s => s.id !== id).concat({ id, size, color: col }); toast(t('Ajouté à votre sélection','أُضيف إلى اختياراتك')); saveSel(); closeLayers() };
   openLayer('qv');
 }
 
 /* carte produit réutilisable (accueil + collection) */
 function card(p) {
   return `<article class="product" data-cat="${p.cat}" data-id="${p.id}">
-    <div class="ph" data-qv="${p.id}" data-cursor="${t('Voir','عرض')}" role="button" tabindex="0" aria-label="${t('Aperçu','عرض')} ${t(p.fr,p.ar)}"><img loading="lazy" src="${src(p.id)}" alt="${t(p.fr,p.ar)}"></div>
+    <div class="ph" data-qv="${p.id}" data-cursor="${t('Voir','عرض')}" role="button" tabindex="0" aria-label="${t('Aperçu','عرض')} ${t(p.fr,p.ar)}"><img loading="lazy" src="${src(cover(p))}" alt="${t(p.fr,p.ar)}"></div>
     <button class="save" data-id="${p.id}" aria-pressed="${isSaved(p.id)}" aria-label="${t('Ajouter à ma sélection','أضف إلى اختياراتي')}">${ICON.heart}</button>
-    <h3>${t(p.fr,p.ar)}</h3><p class="meta">${CATS[p.cat][lang==='ar'?1:0]} · ${p.price ? `<b class="price">${priceTxt(p)}</b>` : t('Prix sur WhatsApp','الثمن عبر واتساب')}</p>
-    <div class="actions"><button data-qv="${p.id}">${t('Choisir la taille','اختر المقاس')}</button><a target="_blank" rel="noopener" href="${wa(p.price ? t(`Bonjour Modzak, je suis intéressé par : ${p.fr} (${p.price} DH). Est-il disponible ?`,`مرحباً مودزاك، أنا مهتم بـ ${p.ar} (${p.price} درهم). هل هو متوفر؟`) : t(`Bonjour Modzak, je suis intéressé par : ${p.fr}. Quel est le prix ?`,`مرحباً مودزاك، أنا مهتم بـ ${p.ar}. ما الثمن؟`))}">WhatsApp</a></div>
+    <h3>${t(p.fr,p.ar)}</h3>${p.colors && p.colors.length > 1 ? `<p class="dots" aria-label="${p.colors.length} ${t('couleurs','ألوان')}">${p.colors.map(c=>`<span style="background:${c.hex}" title="${t(c.fr,c.ar)}"></span>`).join('')}</p>` : ''}<p class="meta">${CATS[p.cat][lang==='ar'?1:0]} · ${p.price ? `<b class="price">${priceTxt(p)}</b>` : t('Prix sur WhatsApp','الثمن عبر واتساب')}</p>
+    <div class="actions"><button data-qv="${p.id}">${p.colors && p.colors.length > 1 ? t('Choisir la couleur','اختر اللون') : t('Choisir la taille','اختر المقاس')}</button><a target="_blank" rel="noopener" href="${wa(p.price ? t(`Bonjour Modzak, je suis intéressé par : ${p.fr} (${p.price} DH). Est-il disponible ?`,`مرحباً مودزاك، أنا مهتم بـ ${p.ar} (${p.price} درهم). هل هو متوفر؟`) : t(`Bonjour Modzak, je suis intéressé par : ${p.fr}. Quel est le prix ?`,`مرحباً مودزاك، أنا مهتم بـ ${p.ar}. ما الثمن؟`))}">WhatsApp</a></div>
   </article>`;
 }
 

@@ -4,7 +4,7 @@ const { PRODUCTS, CATS, card, t } = MZ;
 const grid = document.getElementById('grid'), tabs = document.getElementById('tabs'), ink = document.getElementById('ink'), q = document.getElementById('q'), none = document.getElementById('none');
 const SUBS = {
   mocassins:['Mocassins','أحذية موكاسين'], baskets:['Baskets','أحذية رياضية'],
-  mules:['Mules','أحذية مفتوحة'], habillees:['Habillées','أحذية رسمية'],
+  mules:['Mules','أحذية مفتوحة'], habillees:['Habillées','أحذية رسمية'], bottines:['Bottines','أحذية برقبة'],
   blazers:['Blazers','سترات بليزر'], cuir:['Cuir','سترات جلدية'], blousons:['Blousons','سترات قصيرة'],
   pulls:['Pulls','كنزات'], polos:['Polos','بولو'], cardigans:['Cardigans','سترات صوفية'],
   unies:['Unies','سادة'], rayees:['Rayées','مخططة'], carreaux:['À carreaux','مربعات']
@@ -55,7 +55,7 @@ function filter(animate = true) {
   const old = new Map([...grid.children].map(c => [c.dataset.id, c.getBoundingClientRect()]));
   const search = term.trim().toLowerCase();
   const matches = PRODUCTS.filter(p => (cat === 'all' || p.cat === cat) && (!sub || p.sub === sub) &&
-    (!search || [p.fr, p.ar, p.cat, p.sub, p.color].filter(Boolean).join(' ').toLowerCase().includes(search)));
+    (!search || [p.fr, p.ar, p.cat, p.sub, p.color, p.ref, ...(p.colors || []).flatMap(c => [c.fr, c.ar])].filter(Boolean).join(' ').toLowerCase().includes(search)));
   grid.innerHTML = matches.slice(0, limit).map(card).join('');
   const remaining = Math.max(0, matches.length - limit);
   more.hidden = !remaining;
@@ -102,4 +102,10 @@ addEventListener('scroll', () => document.body.classList.toggle('hd-hidden', !!d
 drawTabs(); drawSubs(); drawGrid();
 syncURL();
 document.fonts?.ready.then(moveInk);
+})();
+
+/* lien direct vers une fiche : collection.html?p=<id>&k=<couleur> (partage WhatsApp) */
+(() => {
+  const q = new URLSearchParams(location.search), id = q.get('p');
+  if (id && /^[a-z0-9]+$/.test(id) && MZ.PRODUCTS.some(p => p.id === id)) setTimeout(() => MZ.quickView(id, (q.get('k') || '').replace(/[^a-z]/g, '')), 400);
 })();
