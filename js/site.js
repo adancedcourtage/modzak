@@ -15,6 +15,9 @@ const store = {
 
 /* Catalogue : prix donnés sur WhatsApp, sauf les fiches qui ont un champ price (en DH, fourni par le client) */
 const priceTxt = p => `${p.price} ${t('DH','درهم')}`;
+/* règle du client (30/11) : prix barré = prix donné + 300 DH, prix affiché = prix donné */
+const OLD_PLUS = 300;
+const priceHtml = p => `<s class="old" aria-label="${t('Ancien prix','الثمن القديم')} ${p.price + OLD_PLUS} ${t('DH','درهم')}">${p.price + OLD_PLUS} ${t('DH','درهم')}</s> <span class="now">${priceTxt(p)}</span>`;
 const PRODUCTS = [
   { id:'c27', cat:'costumes', gal:['c27','c31','c19'], fr:'Costume bleu roi', ar:'بدلة زرقاء ملكية', dfr:'Veste deux boutons, pochette blanche. Une couleur qui se remarque, pour les fêtes et les cérémonies.', dar:'سترة بزرين ومنديل أبيض. لون لافت للحفلات والمناسبات.', sizes:[46,48,50,52,54,56] },
   { id:'c21', cat:'costumes', gal:['c21','c24','c30'], fr:'Costume bleu marine', ar:'بدلة كحلية', dfr:'Le costume qui va partout : bureau, réunion, mariage d’un ami.', dar:'البدلة التي تصلح لكل مكان: العمل، الاجتماعات، أعراس الأصدقاء.', sizes:[46,48,50,52,54,56] },
@@ -169,7 +172,7 @@ function quickView(id, k) {
   <div class="body"><span class="kicker">${CATS[p.cat][lang==='ar'?1:0]}${p.ref ? ` · ${t('Réf.','المرجع')} ${p.ref}` : ''}</span><h2 class="display" id="qvt">${t(p.fr,p.ar)}</h2><p class="lead">${t(p.dfr,p.dar)}</p>
   ${p.colors ? `<div><p class="lbl-sm">${t('Couleur','اللون')} : <b id="qvcol">${colName(p, col)}</b></p><div class="swatches" role="radiogroup" aria-label="${t('Couleur','اللون')}">${p.colors.map(c=>`<button role="radio" aria-checked="${c.k===col}" data-c="${c.k}" title="${t(c.fr,c.ar)}" aria-label="${t(c.fr,c.ar)}"><span style="background:${c.hex}"></span></button>`).join('')}</div></div>` : ''}
   ${p.sizes ? `<div><p class="lbl-sm">${t('Choisissez votre taille','اختر مقاسك')}</p><div class="sizes">${p.sizes.map(z=>`<button aria-pressed="false" data-z="${z}">${z}</button>`).join('')}</div></div>` : (p.colors ? `<p style="font-size:14px">${t('Pointure : à préciser sur WhatsApp.','المقاس: حدده عبر واتساب.')}</p>` : '')}
-  ${p.price ? `<p class="price">${priceTxt(p)}</p><p style="font-size:14px">${t('Essayage possible en boutique.','القياس ممكن في المتجر.')}</p>` : `<p style="font-size:14px">${t('Prix sur WhatsApp. Essayage possible en boutique.','الثمن عبر واتساب. القياس ممكن في المتجر.')}</p>`}
+  ${p.price ? `<p class="price">${priceHtml(p)}</p><p style="font-size:14px">${t('Essayage possible en boutique.','القياس ممكن في المتجر.')}</p>` : `<p style="font-size:14px">${t('Prix sur WhatsApp. Essayage possible en boutique.','الثمن عبر واتساب. القياس ممكن في المتجر.')}</p>`}
   <div class="row"><a class="btn" id="qvwa" target="_blank" rel="noopener">${t('Commander sur WhatsApp','اطلب عبر واتساب')} ${ICON.arrow}</a><button class="btn alt" id="qvsave">${t('Ajouter à ma sélection','أضف إلى اختياراتي')}</button></div></div>`;
   const link = () => q.querySelector('#qvwa').href = wa(p.price
     ? t(`Bonjour Modzak, je souhaite commander : ${line(p, { size, color: col })} à ${p.price} DH. Est-il disponible ?`,`مرحباً مودزاك، أريد طلب ${line(p, { size, color: col })} بثمن ${p.price} درهم. هل هو متوفر؟`)
@@ -192,7 +195,7 @@ function card(p) {
   return `<article class="product" data-cat="${p.cat}" data-id="${p.id}">
     <div class="ph" data-qv="${p.id}" data-cursor="${t('Voir','عرض')}" role="button" tabindex="0" aria-label="${t('Aperçu','عرض')} ${t(p.fr,p.ar)}"><img loading="lazy" src="${src(cover(p))}" alt="${t(p.fr,p.ar)}"></div>
     <button class="save" data-id="${p.id}" aria-pressed="${isSaved(p.id)}" aria-label="${t('Ajouter à ma sélection','أضف إلى اختياراتي')}">${ICON.heart}</button>
-    <h3>${t(p.fr,p.ar)}</h3>${p.colors && p.colors.length > 1 ? `<p class="dots" aria-label="${p.colors.length} ${t('couleurs','ألوان')}">${p.colors.map(c=>`<span style="background:${c.hex}" title="${t(c.fr,c.ar)}"></span>`).join('')}</p>` : ''}<p class="meta">${CATS[p.cat][lang==='ar'?1:0]} · ${p.price ? `<b class="price">${priceTxt(p)}</b>` : t('Prix sur WhatsApp','الثمن عبر واتساب')}</p>
+    <h3>${t(p.fr,p.ar)}</h3>${p.colors && p.colors.length > 1 ? `<p class="dots" aria-label="${p.colors.length} ${t('couleurs','ألوان')}">${p.colors.map(c=>`<span style="background:${c.hex}" title="${t(c.fr,c.ar)}"></span>`).join('')}</p>` : ''}<p class="meta">${CATS[p.cat][lang==='ar'?1:0]} · ${p.price ? `<b class="price">${priceHtml(p)}</b>` : t('Prix sur WhatsApp','الثمن عبر واتساب')}</p>
     <div class="actions"><button data-qv="${p.id}">${p.colors && p.colors.length > 1 ? t('Choisir la couleur','اختر اللون') : t('Choisir la taille','اختر المقاس')}</button><a target="_blank" rel="noopener" href="${wa(p.price ? t(`Bonjour Modzak, je suis intéressé par : ${p.fr} (${p.price} DH). Est-il disponible ?`,`مرحباً مودزاك، أنا مهتم بـ ${p.ar} (${p.price} درهم). هل هو متوفر؟`) : t(`Bonjour Modzak, je suis intéressé par : ${p.fr}. Quel est le prix ?`,`مرحباً مودزاك، أنا مهتم بـ ${p.ar}. ما الثمن؟`))}">WhatsApp</a></div>
   </article>`;
 }

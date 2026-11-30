@@ -214,3 +214,7 @@ h1,h2,h3,h4,p{margin:0}
 .drawer .itc{display:block;font-size:13px;color:var(--muted)}
 .product[data-id^="n"] .ph{background:#fff}
 .product[data-id^="n"] .ph img{object-fit:contain}
+/* prix barré (prix client + 300 DH) */
+.price s.old{color:var(--muted);font-weight:400;margin-inline-end:6px;text-decoration-thickness:1.5px}
+.qv .price s.old{font-size:18px}
+.price .now{color:#9b2c2c}
