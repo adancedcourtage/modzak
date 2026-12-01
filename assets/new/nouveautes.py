@@ -30,6 +30,9 @@ for mid,ref,cat,sub,price,sizes,fr,ar,cols in M:
     for c in cols:
         imgs=sorted((os.path.basename(f)[:-4] for f in glob.glob(f'{here}/{mid}-{c}-*.jpg') if not f.endswith('-s.jpg')), key=lambda x:int(x.rsplit('-',1)[1]))
         assert imgs, (mid,c)
+        # vignette de profil (-0) en 1re position ; la photo de profil d'origine (n°2 du tri) est alors redondante
+        if f'{mid}-{c}-0' in imgs:
+            imgs.remove(f'{mid}-{c}-0'); imgs=[f'{mid}-{c}-0']+[i for i in imgs if i!=f'{mid}-{c}-2']
         colors.append({'k':c,'fr':COL[c][0],'ar':COL[c][1],'hex':COL[c][2],'imgs':imgs})
     p={'id':'n'+mid,**({'ref':ref} if ref else {}),'cat':cat,'price':price,'fr':fr,'ar':ar,'colors':colors,
        'dfr':'Nouveauté en boutique.'+(f' Réf. {ref}.' if ref else '')+(f' Disponible en {len(cols)} couleurs.' if len(cols)>1 else ''),

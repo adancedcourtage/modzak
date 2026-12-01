@@ -114,9 +114,11 @@ PAIRE = set('s207 s081 s007 s037 s172 s133 s147 s005 s064 s016 s029 s144 s056 s1
 PROFIL = set('s019 s028 s129 s151 s168 s206 s222 s175 s087 s131'.split())   # mannequins de profil
 NONPORTE = PLIEE | {'s111','s034'}   # vêtement sans mannequin ni modèle
 GROS_PLAN = set('s191 s200 s142 s223 s085 s052'.split())
+import sys as _s, os as _o; _s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '../new'))
+from profil import SHOP as PROFIL   # règle client 30/11 : chaussure seule de profil, pointe à gauche
 def ok_cover(i, cat):
     # règle du client : vêtement porté (mannequin/modèle) ; chaussures en paire
-    return i in PAIRE if cat == 'chaussures' else i not in NONPORTE
+    return i in PROFIL if cat == 'chaussures' else i not in NONPORTE
 def rank(i, cat):
     if not ok_cover(i, cat): return 9
     if cat == 'chemises': return 0
@@ -135,7 +137,8 @@ for views,t,c in P:
     fr,ar,g,cat,sub,sz=T[t]; col=C[c]
     v=sorted(views.split(), key=lambda i:(rank(i,cat), views.split().index(i)))
     for x in v: assert x not in used, x; used.add(x)
-    out.append({'id':v[0],'cat':cat,'sub':sub,'gal':v if len(v)>1 else None,
+    if cat == 'chaussures' and v[0] in PROFIL: v = [PROFIL[v[0]] + 'p'] + v; v = [v[0]] + [x for x in v[1:]]
+    out.append({'id':v[0] if not v[0].endswith('p') else v[1],'cat':cat,'sub':sub,'gal':v if len(v)>1 else None,
       'fr':f"{fr} {col[GI[g]]}", 'ar':(f"{ar} {col[4]}" if col[4].startswith(('بمربعات','بخطوط')) else f"{ar} بلون {col[4]}"), 'color':col[0],
       'dfr':'Disponible en boutique à Mohammedia. Tailles et prix sur WhatsApp.',
       'dar':'متوفر في متجرنا بالمحمدية. المقاسات والثمن عبر واتساب.','sizes':SZ[sz]})
@@ -145,7 +148,7 @@ print('masqués',[p_['id'] for p_ in out if p_.get('hidden')])
 allids={f's{i:03d}' for i in range(1,226)}
 print('produits',len(out),'photos utilisées',len(used),'non utilisées',sorted(allids-used))
 js='/* Catalogue boutique (photos du client) — généré par assets/shop/catalog.py */\nwindow.MZ_SHOP = '+json.dumps([{k:v for k,v in p.items() if v is not None} for p in out],ensure_ascii=False,separators=(',',':'))+';\n'
-open('site/js/products.js','w').write(js)
+open('js/products.js','w').write(js)
 from collections import Counter; print(Counter((p['cat'],p['sub']) for p in out))
 
 # NB : vignettes -s recadrées au buste (photos en pied) : s038 s057 s062 s074 s077 s079 s084 s174 s194 s216
