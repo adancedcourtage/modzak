@@ -119,7 +119,9 @@ from profil import SHOP as PROFIL   # règle client 30/11 : chaussure seule de p
 def ok_cover(i, cat):
     # règle du client : vêtement porté (mannequin/modèle) ; chaussures en paire
     return i in PROFIL if cat == 'chaussures' else i not in NONPORTE
+EN_PIED = {'s123'}  # vêtements : photo portée en pied à mettre en premier (30/11)
 def rank(i, cat):
+    if i in EN_PIED and ok_cover(i, cat): return -1
     if not ok_cover(i, cat): return 9
     if cat == 'chemises': return 0
     if cat == 'chaussures': return 0 if i in PAIRE else 1        # paire d'abord

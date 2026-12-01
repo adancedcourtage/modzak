@@ -127,7 +127,7 @@ h1,h2,h3,h4,p{margin:0}
 .qv .sizes button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .qv .x{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;background:var(--paper);font-size:26px;z-index:2}
 .qv .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
-@media(max-width:700px){.qv{grid-template-columns:1fr;inset:auto 0 0 0;width:100%;max-height:92vh;transform:translateY(100%)}.qv.on{transform:none}.qv .pic{aspect-ratio:4/3}}
+@media(max-width:700px){.qv{grid-template-columns:1fr;inset:auto 0 0 0;width:100%;max-height:92vh;transform:translateY(100%)}.qv.on{transform:none}.qv .stage{aspect-ratio:4/5;max-height:58vh;margin-inline:auto}.qv .thumbs{display:none}}
 
 /* toast */
 .toast{position:fixed;bottom:24px;left:50%;z-index:99;transform:translate(-50%,160%);background:var(--ink);color:var(--paper);padding:14px 20px;font-size:14px;transition:transform .5s var(--ease)}
@@ -174,11 +174,21 @@ h1,h2,h3,h4,p{margin:0}
 :is([data-page=mariage],[data-page=boutique]) .hd:not(.scrolled) .chip,:is([data-page=mariage],[data-page=boutique]) .hd:not(.scrolled) .burger{border-color:var(--paper)}
 :is([data-page=mariage],[data-page=boutique]) .hd:not(.scrolled) .burger span{background:var(--paper)}
 /* galerie de l'aperçu produit */
-.qv .pic{position:relative}
-.qv .thumbs{position:absolute;inset:auto 12px 12px;display:flex;gap:8px}
-.qv .thumbs button{width:56px;height:72px;border:2px solid transparent;background:var(--paper);overflow:hidden;transition:border-color .2s}
-.qv .thumbs button[aria-pressed=true]{border-color:var(--ink)}
-.qv .pic>img{object-fit:contain;background:var(--paper2)}
+.qv .pic{aspect-ratio:auto;display:flex;flex-direction:column;background:#fff;padding-bottom:12px}
+.qv .stage{aspect-ratio:3/4;background:#fff;touch-action:pan-y}
+.qv .stage img{width:100%;height:100%;object-fit:contain;background:#fff}
+.qv .nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 12px 4px}
+.qv .arr{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:24px;line-height:1;background:#fff;color:var(--ink)}
+[dir=rtl] .qv .arr{transform:scaleX(-1)}
+.qv .pts{display:flex;gap:4px}
+.qv .pts button{width:24px;height:24px;display:grid;place-items:center}
+.qv .pts button::after{content:"";width:8px;height:8px;border-radius:50%;background:#c9c4ba;transition:.2s}
+.qv .pts button[aria-current=true]::after{background:var(--ink);transform:scale(1.25)}
+.qv .thumbs{display:flex;gap:8px;padding:6px 12px 0;overflow-x:auto;justify-content:center}
+.qv .thumbs button{flex:none;width:52px;height:66px;border:2px solid transparent;background:#fff;overflow:hidden;transition:border-color .2s}
+.qv .thumbs button img{width:100%;height:100%;object-fit:contain}
+.qv .thumbs button[aria-current=true]{border-color:var(--ink)}
+.qv :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* menu mobile ouvert : l'en-tête ne doit plus créer de cadre (transform/backdrop-filter piègent position:fixed) */
 .nav-open .hd{transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;border-color:transparent!important}
 @media(max-width:860px){.menu{height:100dvh}}

@@ -6,7 +6,7 @@ const DIR = { c: 'assets/client/', s: 'assets/shop/' };
 const src = (id, big) => id.includes('-') ? `assets/new/${id}${big ? '' : '-s'}.jpg` : DIR[id[0]] ? `${DIR[id[0]]}${id}${big ? '' : '-s'}.jpg` : `${IMG}${id}.jpg`;
 /* nouveautés : une fiche par modèle, chaque couleur a ses photos (la 1re = paire ou portée) */
 const colorOf = (p, k) => p.colors ? (p.colors.find(c => c.k === k) || p.colors[0]) : null;
-const cover = (p, k) => p.colors ? colorOf(p, k).imgs[0] : p.id;
+const cover = (p, k) => p.colors ? colorOf(p, k).imgs[0] : (p.gal ? p.gal[0] : p.id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
@@ -24,22 +24,22 @@ const PRODUCTS = [
   { id:'c28', cat:'costumes', gal:['c28','c22','c25'], fr:'Costume gris clair', ar:'بدلة رمادية فاتحة', dfr:'Gris clair, coupe ajustée. Se porte avec une cravate bordeaux ou sans cravate.', dar:'رمادي فاتح بقصة مضبوطة، مع ربطة عنق خمرية أو بدونها.', sizes:[46,48,50,52,54,56] },
   { id:'c29', cat:'costumes', gal:['c29','c26'], fr:'Costume noir', ar:'بدلة سوداء', dfr:'Noir intense. Pour les soirées et les grandes occasions.', dar:'أسود عميق للسهرات والمناسبات الكبيرة.', sizes:[46,48,50,52,54,56] },
   { id:'c23', cat:'costumes', gal:['c23','c18','c20'], fr:'Costume taupe', ar:'بدلة بلون التوب', dfr:'Taupe clair, élégant en journée et en été.', dar:'لون توب فاتح، أنيق نهاراً وفي الصيف.', sizes:[46,48,50,52,54,56] },
-  { id:'c01', cat:'chaussures', fr:'Mocassin cuir cognac', ar:'موكاسان جلد كونياك', dfr:'Cuir lisse cognac, semelle cousue.', dar:'جلد أملس بلون الكونياك.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c10', cat:'chaussures', fr:'Mocassin marron foncé', ar:'موكاسان بني داكن', dfr:'Cuir marron foncé, forme allongée.', dar:'جلد بني داكن بشكل ممدود.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c03', cat:'chaussures', fr:'Mocassin noir', ar:'موكاسان أسود', dfr:'Cuir noir, se porte avec un costume comme avec un jean.', dar:'جلد أسود يُلبس مع البدلة أو الجينز.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c01', cat:'chaussures', gal:['c01p','c01'], fr:'Mocassin cuir cognac', ar:'موكاسان جلد كونياك', dfr:'Cuir lisse cognac, semelle cousue.', dar:'جلد أملس بلون الكونياك.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c10', cat:'chaussures', gal:['c10p','c10'], fr:'Mocassin marron foncé', ar:'موكاسان بني داكن', dfr:'Cuir marron foncé, forme allongée.', dar:'جلد بني داكن بشكل ممدود.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c03', cat:'chaussures', gal:['c03p','c03'], fr:'Mocassin noir', ar:'موكاسان أسود', dfr:'Cuir noir, se porte avec un costume comme avec un jean.', dar:'جلد أسود يُلبس مع البدلة أو الجينز.', sizes:[39,40,41,42,43,44,45] },
   { id:'c09', cat:'chaussures', fr:'Mocassin noir uni', ar:'موكاسان أسود سادة', dfr:'Cuir noir sans couture apparente, très sobre.', dar:'جلد أسود بسيط وأنيق.', sizes:[39,40,41,42,43,44,45] },
   { id:'c04', cat:'chaussures', fr:'Mocassin noir verni à mors', ar:'موكاسان أسود لامع بإبزيم', dfr:'Cuir verni et mors métal. Pour les soirées.', dar:'جلد لامع بإبزيم معدني للسهرات.', sizes:[39,40,41,42,43,44,45] },
   { id:'c16', cat:'chaussures', fr:'Richelieu cognac', ar:'ريشيليو كونياك', dfr:'Lacets fermés, cuir cognac patiné.', dar:'أربطة مغلقة وجلد كونياك.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c14', cat:'chaussures', fr:'Richelieu chocolat', ar:'ريشيليو بني شوكولا', dfr:'Cuir brun foncé, bout arrondi.', dar:'جلد بني داكن بمقدمة دائرية.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c07', cat:'chaussures', fr:'Richelieu marron bout droit', ar:'ريشيليو بني بمقدمة مستقيمة', dfr:'Bout droit, le classique du costume.', dar:'مقدمة مستقيمة، الكلاسيكي مع البدلة.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c05', cat:'chaussures', fr:'Richelieu marron perforé', ar:'ريشيليو بني مثقب', dfr:'Bout fleuri perforé, cuir marron.', dar:'مقدمة مثقبة وجلد بني.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c14', cat:'chaussures', gal:['c14p','c14'], fr:'Richelieu chocolat', ar:'ريشيليو بني شوكولا', dfr:'Cuir brun foncé, bout arrondi.', dar:'جلد بني داكن بمقدمة دائرية.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c07', cat:'chaussures', gal:['c07p','c07'], fr:'Richelieu marron bout droit', ar:'ريشيليو بني بمقدمة مستقيمة', dfr:'Bout droit, le classique du costume.', dar:'مقدمة مستقيمة، الكلاسيكي مع البدلة.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c05', cat:'chaussures', gal:['c05p','c05'], fr:'Richelieu marron perforé', ar:'ريشيليو بني مثقب', dfr:'Bout fleuri perforé, cuir marron.', dar:'مقدمة مثقبة وجلد بني.', sizes:[39,40,41,42,43,44,45] },
   { id:'c12', cat:'chaussures', fr:'Derby cognac bout droit', ar:'ديربي كونياك', dfr:'Lacets ouverts, plus confortable au quotidien.', dar:'أربطة مفتوحة، مريح لكل يوم.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c15', cat:'chaussures', fr:'Richelieu noir', ar:'ريشيليو أسود', dfr:'Cuir noir lisse, la chaussure du mariage.', dar:'جلد أسود أملس، حذاء العرس.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c08', cat:'chaussures', fr:'Richelieu noir bout droit', ar:'ريشيليو أسود بمقدمة مستقيمة', dfr:'Bout droit, cuir noir.', dar:'مقدمة مستقيمة وجلد أسود.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c13', cat:'chaussures', fr:'Richelieu noir mat', ar:'ريشيليو أسود مطفي', dfr:'Cuir noir mat, bout droit.', dar:'جلد أسود مطفي.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c06', cat:'chaussures', fr:'Richelieu noir perforé', ar:'ريشيليو أسود مثقب', dfr:'Bout fleuri perforé, cuir noir.', dar:'مقدمة مثقبة وجلد أسود.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c17', cat:'chaussures', fr:'Derby noir', ar:'ديربي أسود', dfr:'Lacets ouverts, cuir noir.', dar:'أربطة مفتوحة وجلد أسود.', sizes:[39,40,41,42,43,44,45] },
-  { id:'c11', cat:'chaussures', fr:'Richelieu gris anthracite', ar:'ريشيليو رمادي داكن', dfr:'Cuir anthracite, change du noir.', dar:'جلد رمادي داكن بديل للأسود.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c15', cat:'chaussures', gal:['c15p','c15'], fr:'Richelieu noir', ar:'ريشيليو أسود', dfr:'Cuir noir lisse, la chaussure du mariage.', dar:'جلد أسود أملس، حذاء العرس.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c08', cat:'chaussures', gal:['c08p','c08'], fr:'Richelieu noir bout droit', ar:'ريشيليو أسود بمقدمة مستقيمة', dfr:'Bout droit, cuir noir.', dar:'مقدمة مستقيمة وجلد أسود.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c13', cat:'chaussures', gal:['c13p','c13'], fr:'Richelieu noir mat', ar:'ريشيليو أسود مطفي', dfr:'Cuir noir mat, bout droit.', dar:'جلد أسود مطفي.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c06', cat:'chaussures', gal:['c06p','c06'], fr:'Richelieu noir perforé', ar:'ريشيليو أسود مثقب', dfr:'Bout fleuri perforé, cuir noir.', dar:'مقدمة مثقبة وجلد أسود.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c17', cat:'chaussures', gal:['c17p','c17'], fr:'Derby noir', ar:'ديربي أسود', dfr:'Lacets ouverts, cuir noir.', dar:'أربطة مفتوحة وجلد أسود.', sizes:[39,40,41,42,43,44,45] },
+  { id:'c11', cat:'chaussures', gal:['c11p','c11'], fr:'Richelieu gris anthracite', ar:'ريشيليو رمادي داكن', dfr:'Cuir anthracite, change du noir.', dar:'جلد رمادي داكن بديل للأسود.', sizes:[39,40,41,42,43,44,45] },
   { id:'p2',  cat:'costumes',   fr:'Smoking pailleté',      ar:'سموكينغ لامع',     dfr:'Veste brodée, revers satin, gilet assorti. La pièce des grands soirs.', dar:'سترة مطرزة بياقة ساتان مع صدرية. قطعة السهرات الكبيرة.', sizes:[46,48,50,52,54,56] },
   { id:'p12', cat:'costumes',   fr:'Smoking noir',          ar:'سموكينغ أسود',     dfr:'Col châle, nœud papillon. Le classique du mariage.', dar:'ياقة شال وربطة فراشة. كلاسيكية الأعراس.', sizes:[46,48,50,52,54,56] },
   { id:'p9',  cat:'costumes',   fr:'Costume beige',         ar:'بدلة بيج',         dfr:'Coupe droite, tissu léger. Pour les cérémonies d’été.', dar:'قصة مستقيمة وقماش خفيف. لمناسبات الصيف.', sizes:[46,48,50,52,54] },
@@ -166,9 +166,12 @@ function quickView(id, k) {
   const p = byId(id); let size = '', col = p.colors ? colorOf(p, k).k : '';
   const q = document.getElementById('qv');
   const gal = () => p.colors ? colorOf(p, col).imgs : p.gal;
-  const thumbs = () => { const g = gal(); return g && g.length > 1 ? `<div class="thumbs" role="group" aria-label="${t('Photos','الصور')}">${g.map((x,i)=>`<button data-g="${x}" aria-pressed="${i===0}" aria-label="${t('Photo','صورة')} ${i+1}"><img src="${src(x)}" alt=""></button>`).join('')}</div>` : '' };
+  const imgs = () => gal() && gal().length ? gal() : [cover(p, col)];
+  let gi = 0;
+  /* galerie façon fiche produit : grande photo entière, flèches + points dessous, miniatures sous la photo */
+  const galHtml = () => { const g = imgs(), n = g.length; return `<div class="stage"><img id="qvimg" src="${src(g[0],1)}" alt="${t(p.fr,p.ar)} — ${t('photo','صورة')} 1/${n}"></div>${n > 1 ? `<div class="nav"><button class="arr" data-step="-1" aria-label="${t('Photo précédente','الصورة السابقة')}">‹</button><div class="pts" role="group" aria-label="${t('Photos','الصور')}">${g.map((x,i)=>`<button data-gi="${i}" aria-current="${i===0}" aria-label="${t('Photo','صورة')} ${i+1}/${n}"></button>`).join('')}</div><button class="arr" data-step="1" aria-label="${t('Photo suivante','الصورة التالية')}">›</button></div><div class="thumbs" role="group" aria-label="${t('Miniatures','مصغرات')}">${g.map((x,i)=>`<button data-gi="${i}" aria-current="${i===0}" aria-label="${t('Photo','صورة')} ${i+1}"><img src="${src(x)}" alt=""></button>`).join('')}</div>` : ''}` };
   q.innerHTML = `<button class="x" data-close aria-label="${t('Fermer','إغلاق')}">×</button>
-  <div class="pic"><img id="qvimg" src="${src(cover(p, col),1)}" alt="${t(p.fr,p.ar)}"><div id="qvth">${thumbs()}</div></div>
+  <div class="pic" id="qvpic" aria-roledescription="${t('galerie','معرض')}">${galHtml()}</div>
   <div class="body"><span class="kicker">${CATS[p.cat][lang==='ar'?1:0]}${p.ref ? ` · ${t('Réf.','المرجع')} ${p.ref}` : ''}</span><h2 class="display" id="qvt">${t(p.fr,p.ar)}</h2><p class="lead">${t(p.dfr,p.dar)}</p>
   ${p.colors ? `<div><p class="lbl-sm">${t('Couleur','اللون')} : <b id="qvcol">${colName(p, col)}</b></p><div class="swatches" role="radiogroup" aria-label="${t('Couleur','اللون')}">${p.colors.map(c=>`<button role="radio" aria-checked="${c.k===col}" data-c="${c.k}" title="${t(c.fr,c.ar)}" aria-label="${t(c.fr,c.ar)}"><span style="background:${c.hex}"></span></button>`).join('')}</div></div>` : ''}
   ${p.sizes ? `<div><p class="lbl-sm">${t('Choisissez votre taille','اختر مقاسك')}</p><div class="sizes">${p.sizes.map(z=>`<button aria-pressed="false" data-z="${z}">${z}</button>`).join('')}</div></div>` : (p.colors ? `<p style="font-size:14px">${t('Pointure : à préciser sur WhatsApp.','المقاس: حدده عبر واتساب.')}</p>` : '')}
@@ -177,12 +180,22 @@ function quickView(id, k) {
   const link = () => q.querySelector('#qvwa').href = wa(p.price
     ? t(`Bonjour Modzak, je souhaite commander : ${line(p, { size, color: col })} à ${p.price} DH. Est-il disponible ?`,`مرحباً مودزاك، أريد طلب ${line(p, { size, color: col })} بثمن ${p.price} درهم. هل هو متوفر؟`)
     : t(`Bonjour Modzak, je souhaite commander : ${line(p, { size, color: col })}. Quel est le prix ?`,`مرحباً مودزاك، أريد طلب ${line(p, { size, color: col })}. ما الثمن؟`));
-  const bindThumbs = () => q.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { q.querySelector('#qvimg').src = src(b.dataset.g, 1); q.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b)) });
+  const show = i => { const g = imgs(), n = g.length; gi = (i + n) % n; const im = q.querySelector('#qvimg'); im.src = src(g[gi], 1); im.alt = `${t(p.fr,p.ar)} — ${t('photo','صورة')} ${gi+1}/${n}`; q.querySelectorAll('[data-gi]').forEach(b => b.setAttribute('aria-current', +b.dataset.gi === gi)) };
+  const rtl = () => document.documentElement.dir === 'rtl';
+  const bindThumbs = () => {
+    const pic = q.querySelector('#qvpic');
+    pic.querySelectorAll('[data-gi]').forEach(b => b.onclick = () => show(+b.dataset.gi));
+    pic.querySelectorAll('[data-step]').forEach(b => b.onclick = () => show(gi + +b.dataset.step));
+    let x0 = null; const st = pic.querySelector('.stage');
+    st.addEventListener('touchstart', e => { x0 = e.touches[0].clientX }, { passive: true });
+    st.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(gi + ((dx < 0) !== rtl() ? 1 : -1)) });
+  };
+  q.querySelector('#qvpic').addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); show(gi + ((e.key === 'ArrowRight') !== rtl() ? 1 : -1)) });
   link(); bindThumbs();
   /* clic sur une couleur : ses photos remplacent les précédentes */
   q.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
     col = b.dataset.c; q.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-checked', x === b));
-    q.querySelector('#qvimg').src = src(cover(p, col), 1); q.querySelector('#qvth').innerHTML = thumbs(); q.querySelector('#qvcol').textContent = colName(p, col);
+    gi = 0; q.querySelector('#qvpic').innerHTML = galHtml(); q.querySelector('#qvcol').textContent = colName(p, col);
     bindThumbs(); link();
   });
   q.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { size = b.dataset.z; q.querySelectorAll('[data-z]').forEach(x => x.setAttribute('aria-pressed', x === b)); link() });
