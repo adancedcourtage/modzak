@@ -15,8 +15,8 @@ const store = {
 
 /* Catalogue : prix donnés sur WhatsApp, sauf les fiches qui ont un champ price (en DH, fourni par le client) */
 const priceTxt = p => `${p.price} ${t('DH','درهم')}`;
-/* règle du client (30/11) : prix barré = prix donné + 300 DH, prix affiché = prix donné */
-const OLD_PLUS = 300;
+/* règle du client (30/11) : prix barré = prix donné + 310 DH (patron 05/12), prix affiché = prix donné */
+const OLD_PLUS = 310;
 const priceHtml = p => `<s class="old" aria-label="${t('Ancien prix','الثمن القديم')} ${p.price + OLD_PLUS} ${t('DH','درهم')}">${p.price + OLD_PLUS} ${t('DH','درهم')}</s> <span class="now">${priceTxt(p)}</span>`;
 const PRODUCTS = [
   { id:'c27', cat:'costumes', gal:['c27','c31','c19'], fr:'Costume bleu roi', ar:'بدلة زرقاء ملكية', dfr:'Veste deux boutons, pochette blanche. Une couleur qui se remarque, pour les fêtes et les cérémonies.', dar:'سترة بزرين ومنديل أبيض. لون لافت للحفلات والمناسبات.', sizes:[46,48,50,52,54,56] },
