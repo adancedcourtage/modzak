@@ -22,6 +22,7 @@ M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleur
  ('r734','R:734','chaussures','baskets',499,SH,'Baskets en nubuck semelle gomme','حذاء رياضي نوبوك بنعل مطاطي',['brun']),
  ('r013','R:013','chaussures','baskets',399,SH,'Derby sport en cuir','ديربي رياضي جلد',['noir']),
  ('drop6','R 48/58_52 DROP-6','costumes',None,1399,[46,48,50,52,54,56,58],'Costume croisé','بدلة بصفين من الأزرار',['noir','camel','olive']),
+ ('quardara','QUARDARA','costumes',None,1590,[46,48,50,52,54,56,58],'Costume croisé QUARDARA','بدلة كواردارا بصفين من الأزرار',['noir','blanc','gris','ciel']),
  ('rf007','R.F 007','mailles','pulls',279,['S','M','L','XL'],'Pull torsadé col zippé','كنزة مضفورة بياقة بسحاب',['marron','ciel','blanc','vert','marine','gris','noir','ecru','bordeaux','beige']),
 ]
 here=os.path.dirname(os.path.abspath(__file__)); out=[]
