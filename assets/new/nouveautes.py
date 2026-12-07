@@ -10,6 +10,7 @@ COL = {  # clé: (fr, ar, pastille)
  'marinegris':('Marine et gris','كحلي ورمادي','#2b3550'), 'beigeanth':('Beige et anthracite','بيج وفحمي','#c9bda6'), 'anthracite':('Anthracite','رمادي فحمي','#3b3d40'),
  'roi':('Bleu roi','أزرق ملكي','#1646a8'), 'rose':('Rose','وردي','#d9a9d6'), 'lavande':('Bleu lavande','أزرق خزامي','#d5d8ee'), 'taupe':('Taupe','رمادي بني','#8a7a68'),
  'ardoise':('Bleu ardoise','أزرق رمادي','#4a5a75'), 'sauge':('Vert sauge','أخضر فاتح','#8ea386'), 'rouille':('Rouille','قرميدي','#a9501f'),
+ 'prune':('Prune','برقوقي','#6e5660'), 'bleu':('Bleu','أزرق','#6a7f9e'), 'grisbleu':('Gris bleuté','رمادي مزرق','#6d7a80'),
 }
 SH=[40,41,42,43,44,45]  # pointures provisoires (patron 30/11), en attendant celles du client
 M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleurs)
@@ -36,6 +37,9 @@ M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleur
  ('rf6644','RF 6644','mailles','pulls',279,['M','L','XL','XXL'],'Pull col rond stretch','كنزة مطاطية برقبة دائرية',['sauge','brun','ecru','ardoise','noir']),
  ('troule','','mailles','pulls',249,['M','L','XL','XXL'],'Pull col roulé stretch','كنزة مطاطية برقبة ملفوفة',['rouille','gris','camel','brun']),
  ('rf007','R.F 007','mailles','pulls',279,['S','M','L','XL'],'Pull torsadé col zippé','كنزة مضفورة بياقة بسحاب',['marron','ciel','blanc','vert','marine','gris','noir','ecru','bordeaux','beige']),
+ ('vcarreaux','','vestes','blazers',599,[46,48,50,52,54,56,58],'Veste à carreaux, coupe slim','سترة بمربعات بقصة ضيقة',['prune','gris','bleu','grisbleu']),
+ ('c4002','MOD 4002 REF 008','costumes',None,699,[44,46,48,50,52,54,56,58,60,62],'Costume uni 2 pièces','بدلة سادة من قطعتين',['roi','taupe','noir','gris','marine']),
+ ('xsm73','XSM73','vestes','blazers',499,[46,48,50,52,54,56],'Veste blazer, coupe slim','سترة بليزر بقصة ضيقة',['bordeaux','ecru','marine','noir','camel','taupe','beige','gris']),
 ]
 here=os.path.dirname(os.path.abspath(__file__)); out=[]
 for mid,ref,cat,sub,price,sizes,fr,ar,cols in M:
@@ -54,5 +58,5 @@ for mid,ref,cat,sub,price,sizes,fr,ar,cols in M:
     if sizes: p['sizes']=sizes
     out.append(p)
 js='/* Nouveautés (une fiche par modèle, couleurs avec leurs photos) — généré par assets/new/nouveautes.py */\nwindow.MZ_NEW = '+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
-open(os.path.join(here,'../../js/nouveautes.js'),'w').write(js)
+open(os.path.join(here,'../../js/nouveautes.js'),'w',encoding='utf-8',newline='\n').write(js)
 print(len(out),'modèles,',sum(len(p['colors']) for p in out),'couleurs,',sum(len(c['imgs']) for p in out for c in p['colors']),'photos')
