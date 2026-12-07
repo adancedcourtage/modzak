@@ -16,8 +16,9 @@ const store = {
 /* Catalogue : prix donnés sur WhatsApp, sauf les fiches qui ont un champ price (en DH, fourni par le client) */
 const priceTxt = p => `${p.price} ${t('DH','درهم')}`;
 /* règle du client (30/11) : prix barré = prix donné + 310 DH (patron 05/12), prix affiché = prix donné */
-const OLD_PLUS = 310;
-const priceHtml = p => `<s class="old" aria-label="${t('Ancien prix','الثمن القديم')} ${p.price + OLD_PLUS} ${t('DH','درهم')}">${p.price + OLD_PLUS} ${t('DH','درهم')}</s> <span class="now">${priceTxt(p)}</span>`;
+/* pulls et tricots (client 07/12, patron) : prix barré = prix donné + 150 DH seulement */
+const oldPrice = p => p.price + (p.cat === 'mailles' ? 150 : 310);
+const priceHtml = p => `<s class="old" aria-label="${t('Ancien prix','الثمن القديم')} ${oldPrice(p)} ${t('DH','درهم')}">${oldPrice(p)} ${t('DH','درهم')}</s> <span class="now">${priceTxt(p)}</span>`;
 const PRODUCTS = [
   { id:'c27', cat:'costumes', gal:['c27','c31','c19'], fr:'Costume bleu roi', ar:'بدلة زرقاء ملكية', dfr:'Veste deux boutons, pochette blanche. Une couleur qui se remarque, pour les fêtes et les cérémonies.', dar:'سترة بزرين ومنديل أبيض. لون لافت للحفلات والمناسبات.', sizes:[46,48,50,52,54,56] },
   { id:'c21', cat:'costumes', gal:['c21','c24','c30'], fr:'Costume bleu marine', ar:'بدلة كحلية', dfr:'Le costume qui va partout : bureau, réunion, mariage d’un ami.', dar:'البدلة التي تصلح لكل مكان: العمل، الاجتماعات، أعراس الأصدقاء.', sizes:[46,48,50,52,54,56] },

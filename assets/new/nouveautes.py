@@ -40,6 +40,8 @@ M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleur
  ('vcarreaux','','vestes','blazers',599,[46,48,50,52,54,56,58],'Veste à carreaux, coupe slim','سترة بمربعات بقصة ضيقة',['prune','gris','bleu','grisbleu']),
  ('c4002','MOD 4002 REF 008','costumes',None,699,[44,46,48,50,52,54,56,58,60,62],'Costume uni 2 pièces','بدلة سادة من قطعتين',['roi','taupe','noir','gris','marine']),
  ('xsm73','XSM73','vestes','blazers',499,[46,48,50,52,54,56],'Veste blazer, coupe slim','سترة بليزر بقصة ضيقة',['bordeaux','ecru','marine','noir','camel','taupe','beige','gris']),
+ ('rf55678','RF 55678','vestes',None,399,[50,52,54,56,58],'Veste sans manches','سترة بدون أكمام',['brun','marine']),
+ ('rf5543','RF 5543','mailles','pulls',249,['M','L','XL','XXL'],'Pull col rond rayé','كنزة مخططة برقبة دائرية',['taupe','marine','camel','bordeaux']),
 ]
 here=os.path.dirname(os.path.abspath(__file__)); out=[]
 for mid,ref,cat,sub,price,sizes,fr,ar,cols in M:
@@ -53,7 +55,7 @@ for mid,ref,cat,sub,price,sizes,fr,ar,cols in M:
         colors.append({'k':c,'fr':COL[c][0],'ar':COL[c][1],'hex':COL[c][2],'imgs':imgs})
     p={'id':'n'+mid,**({'ref':ref} if ref else {}),'cat':cat,'price':price,'fr':fr,'ar':ar,'colors':colors,
        'dfr':'Nouveauté en boutique.'+(f' Réf. {ref}.' if ref else '')+(f' Disponible en {len(cols)} couleurs.' if len(cols)>1 else ''),
-       'dar':'جديد في المتجر.'+(f' المرجع {ref}.' if ref else '')+(f' متوفر بـ {len(cols)} ألوان.' if len(cols)>1 else '')}
+       'dar':'جديد في المتجر.'+(f' المرجع {ref}.' if ref else '')+(' متوفر بلونين.' if len(cols)==2 else f' متوفر بـ {len(cols)} ألوان.' if len(cols)>1 else '')}
     if sub: p['sub']=sub
     if sizes: p['sizes']=sizes
     out.append(p)
