@@ -3,7 +3,7 @@
 const WA = '212629942924';
 const IMG = 'assets/ig/';
 const DIR = { c: 'assets/client/', s: 'assets/shop/' };
-const src = (id, big) => id.includes('-') ? `assets/new/${id}${big ? '' : '-s'}.jpg` : DIR[id[0]] ? `${DIR[id[0]]}${id}${big ? '' : '-s'}.jpg` : `${IMG}${id}.jpg`;
+const src = (id, big) => id.includes('-') ? `assets/new/${id}${big ? '' : '-s'}.jpg?v=26` : DIR[id[0]] ? `${DIR[id[0]]}${id}${big ? '' : '-s'}.jpg` : `${IMG}${id}.jpg`;
 /* nouveautés : une fiche par modèle, chaque couleur a ses photos (la 1re = paire ou portée) */
 const colorOf = (p, k) => p.colors ? (p.colors.find(c => c.k === k) || p.colors[0]) : null;
 const cover = (p, k) => p.colors ? colorOf(p, k).imgs[0] : (p.gal ? p.gal[0] : p.id);
@@ -188,7 +188,17 @@ function quickView(id, k) {
     pic.querySelectorAll('[data-step]').forEach(b => b.onclick = () => show(gi + +b.dataset.step));
     let x0 = null; const st = pic.querySelector('.stage');
     st.addEventListener('touchstart', e => { x0 = e.touches[0].clientX }, { passive: true });
-    st.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(gi + ((dx < 0) !== rtl() ? 1 : -1)) });
+    let swiped = false;
+    st.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; swiped = Math.abs(dx) > 40; if (swiped) show(gi + ((dx < 0) !== rtl() ? 1 : -1)) });
+    /* toucher la photo : plein écran (photo entière, sur toute la surface) */
+    st.setAttribute('role', 'button'); st.tabIndex = 0; st.setAttribute('aria-label', t('Agrandir la photo','تكبير الصورة'));
+    const full = () => { if (swiped) { swiped = false; return }
+      const z = document.createElement('div'); z.className = 'zoomv'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', t('Photo en grand','الصورة بالحجم الكبير'));
+      z.innerHTML = `<img src="${q.querySelector('#qvimg').src}" alt="${q.querySelector('#qvimg').alt}"><button class="x" aria-label="${t('Fermer','إغلاق')}">×</button>`;
+      const close = () => { z.remove(); document.removeEventListener('keydown', esc, true); st.focus() };
+      const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close() } };
+      z.onclick = close; document.addEventListener('keydown', esc, true); document.body.append(z); z.querySelector('.x').focus() };
+    st.onclick = full; st.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); full() } };
   };
   q.querySelector('#qvpic').addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); show(gi + ((e.key === 'ArrowRight') !== rtl() ? 1 : -1)) });
   link(); bindThumbs();
