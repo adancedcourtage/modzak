@@ -7,6 +7,9 @@ COL = {  # clé: (fr, ar, pastille)
  'ciel':('Bleu ciel','أزرق سماوي','#6f9fd8'), 'blanc':('Blanc','أبيض','#f6f4ee'), 'vert':('Vert','أخضر','#1f5a3a'),
  'marine':('Bleu marine','أزرق كحلي','#1f2a44'), 'gris':('Gris','رمادي','#9b9b9b'), 'ecru':('Écru','أبيض عاجي','#ece3cf'),
  'bordeaux':('Bordeaux','خمري','#6b1e2b'),
+ 'marinegris':('Marine et gris','كحلي ورمادي','#2b3550'), 'beigeanth':('Beige et anthracite','بيج وفحمي','#c9bda6'), 'anthracite':('Anthracite','رمادي فحمي','#3b3d40'),
+ 'roi':('Bleu roi','أزرق ملكي','#1646a8'), 'rose':('Rose','وردي','#d9a9d6'), 'lavande':('Bleu lavande','أزرق خزامي','#d5d8ee'), 'taupe':('Taupe','رمادي بني','#8a7a68'),
+ 'ardoise':('Bleu ardoise','أزرق رمادي','#4a5a75'), 'sauge':('Vert sauge','أخضر فاتح','#8ea386'), 'rouille':('Rouille','قرميدي','#a9501f'),
 }
 SH=[40,41,42,43,44,45]  # pointures provisoires (patron 30/11), en attendant celles du client
 M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleurs)
@@ -23,6 +26,15 @@ M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleur
  ('r013','R:013','chaussures','baskets',399,SH,'Derby sport en cuir','ديربي رياضي جلد',['noir']),
  ('drop6','R 48/58_52 DROP-6','costumes',None,1399,[46,48,50,52,54,56,58],'Costume croisé','بدلة بصفين من الأزرار',['noir','camel','olive']),
  ('quardara','QUARDARA','costumes',None,1590,[46,48,50,52,54,56,58],'Costume croisé QUARDARA','بدلة كواردارا بصفين من الأزرار',['noir','blanc','gris','ciel']),
+ ('rf568074','RF 5_68074','mailles','pulls',299,['M','L','XL','XXL'],'Pull en laine à col polo rayé','كنزة صوف مخططة بياقة بولو',['marinegris','beigeanth']),
+ ('rf266258','RF 266258','vestes','blousons',1190,['M','L','XL','XXL'],'Blouson effet cachemire','جاكيت بملمس الكشمير',['brun','anthracite','beige']),
+ ('bk8621','Bk8621-31','mailles','pulls',249,['S','M','L','XL','XXL'],'Pull maille fine demi-zip','كنزة رقيقة بنصف سحاب',['roi','ecru','bordeaux','noir','gris','marine']),
+ ('rfm863','RFM-863','mailles','pulls',269,['S','M','L','XL'],'Pull col rond texturé','كنزة برقبة دائرية منقوشة',['beige','blanc','noir']),
+ ('chpique','','chemises','unies',199,['S','M','L','XL','XXL'],'Chemise piqué 100 % coton, coupe régulière','قميص بيكي قطن 100% بقصة عادية',['marine','beige','blanc','gris','rose','lavande']),
+ ('tdcm','','mailles','pulls',239,['L','XL','2XL','3XL'],'Pull à col montant, maille douce','كنزة بياقة نصف عالية ناعمة',['vert','taupe','brun','anthracite','ardoise','noir']),
+ ('smkpierres','','costumes',None,1690,[46,48,50,52,54,56,58],'Smoking noir 3 pièces, col satin à pierres','سموكينغ أسود 3 قطع بياقة ساتان مرصعة',['noir']),
+ ('rf6644','RF 6644','mailles','pulls',279,['M','L','XL','XXL'],'Pull col rond stretch','كنزة مطاطية برقبة دائرية',['sauge','brun','ecru','ardoise','noir']),
+ ('troule','','mailles','pulls',249,['M','L','XL','XXL'],'Pull col roulé stretch','كنزة مطاطية برقبة ملفوفة',['rouille','gris','camel','brun']),
  ('rf007','R.F 007','mailles','pulls',279,['S','M','L','XL'],'Pull torsadé col zippé','كنزة مضفورة بياقة بسحاب',['marron','ciel','blanc','vert','marine','gris','noir','ecru','bordeaux','beige']),
 ]
 here=os.path.dirname(os.path.abspath(__file__)); out=[]
