@@ -42,6 +42,8 @@ M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleur
  ('xsm73','XSM73','vestes','blazers',499,[46,48,50,52,54,56],'Veste blazer, coupe slim','سترة بليزر بقصة ضيقة',['bordeaux','ecru','marine','noir','camel','taupe','beige','gris']),
  ('rf55678','RF 55678','vestes',None,399,[50,52,54,56,58],'Veste sans manches','سترة بدون أكمام',['brun','marine']),
  ('rf5543','RF 5543','mailles','pulls',249,['M','L','XL','XXL'],'Pull col rond rayé','كنزة مخططة برقبة دائرية',['taupe','marine','camel','bordeaux']),
+ ('c3carreaux','','costumes',None,1290,[48,50,56,58],'Costume 3 pièces à carreaux, coupe slim','بدلة بمربعات من 3 قطع بقصة ضيقة',['bleu','anthracite','gris']),
+ ('sabot','','chaussures','mules',369,[40,41,42,43,44],'Sabot 100 % cuir, semelle EVA','صابو جلد 100% بنعل خفيف EVA',['brun','noir']),
 ]
 here=os.path.dirname(os.path.abspath(__file__)); out=[]
 for mid,ref,cat,sub,price,sizes,fr,ar,cols in M:
