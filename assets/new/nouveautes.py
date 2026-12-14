@@ -48,6 +48,7 @@ M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleur
  ('sabot','','chaussures','mules',369,[40,41,42,43,44],'Sabot 100 % cuir, semelle EVA','صابو جلد 100% بنعل خفيف EVA',['brun','noir']),
  ('bdaim','','vestes','blousons',690,['M','L','XL','XXL','3XL','4XL'],'Blouson zippé effet daim, coupe slim','جاكيت بسحاب بملمس الشمواه، قصة ضيقة',['chocolat']),
 ]
+OLD={'bdaim':840}  # prix barré fixé par le patron (14/12), à la place de la règle de js/site.js
 here=os.path.dirname(os.path.abspath(__file__)); out=[]
 for mid,ref,cat,sub,price,sizes,fr,ar,cols in M:
     colors=[]
@@ -63,6 +64,7 @@ for mid,ref,cat,sub,price,sizes,fr,ar,cols in M:
        'dar':'جديد في المتجر.'+(f' المرجع {ref}.' if ref else '')+(' متوفر بلونين.' if len(cols)==2 else f' متوفر بـ {len(cols)} ألوان.' if len(cols)>1 else '')}
     if sub: p['sub']=sub
     if sizes: p['sizes']=sizes
+    if mid in OLD: p['old']=OLD[mid]
     out.append(p)
 js='/* Nouveautés (une fiche par modèle, couleurs avec leurs photos) — généré par assets/new/nouveautes.py */\nwindow.MZ_NEW = '+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n'
 open(os.path.join(here,'../../js/nouveautes.js'),'w',encoding='utf-8',newline='\n').write(js)
