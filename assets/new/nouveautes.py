@@ -10,6 +10,7 @@ COL = {  # clé: (fr, ar, pastille)
  'marinegris':('Marine et gris','كحلي ورمادي','#2b3550'), 'beigeanth':('Beige et anthracite','بيج وفحمي','#c9bda6'), 'anthracite':('Anthracite','رمادي فحمي','#3b3d40'),
  'roi':('Bleu roi','أزرق ملكي','#1646a8'), 'rose':('Rose','وردي','#d9a9d6'), 'lavande':('Bleu lavande','أزرق خزامي','#d5d8ee'), 'taupe':('Taupe','رمادي بني','#8a7a68'),
  'ardoise':('Bleu ardoise','أزرق رمادي','#4a5a75'), 'sauge':('Vert sauge','أخضر فاتح','#8ea386'), 'rouille':('Rouille','قرميدي','#a9501f'),
+ 'chocolat':('Marron chocolat','بني شوكولاتة','#3b2a22'),
  'prune':('Prune','برقوقي','#6e5660'), 'bleu':('Bleu','أزرق','#6a7f9e'), 'grisbleu':('Gris bleuté','رمادي مزرق','#6d7a80'),
 }
 SH=[40,41,42,43,44,45]  # pointures provisoires (patron 30/11), en attendant celles du client
@@ -45,6 +46,7 @@ M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleur
  ('c3carreaux','','costumes',None,1290,[48,50,56,58],'Costume 3 pièces à carreaux, coupe slim','بدلة بمربعات من 3 قطع بقصة ضيقة',['bleu','anthracite','gris']),
  ('rf800','RF:800','chaussures','mules',349,[40,41,42,43,44],'Sabot en cuir grainé à boucle','صابو جلد محبب بإبزيم',['beige','marine','marron','noir']),
  ('sabot','','chaussures','mules',369,[40,41,42,43,44],'Sabot 100 % cuir, semelle EVA','صابو جلد 100% بنعل خفيف EVA',['brun','noir']),
+ ('bdaim','','vestes','blousons',690,['M','L','XL','XXL','3XL','4XL'],'Blouson zippé effet daim, coupe slim','جاكيت بسحاب بملمس الشمواه، قصة ضيقة',['chocolat']),
 ]
 here=os.path.dirname(os.path.abspath(__file__)); out=[]
 for mid,ref,cat,sub,price,sizes,fr,ar,cols in M:
