@@ -11,6 +11,7 @@ COL = {  # clé: (fr, ar, pastille)
  'roi':('Bleu roi','أزرق ملكي','#1646a8'), 'rose':('Rose','وردي','#d9a9d6'), 'lavande':('Bleu lavande','أزرق خزامي','#d5d8ee'), 'taupe':('Taupe','رمادي بني','#8a7a68'),
  'ardoise':('Bleu ardoise','أزرق رمادي','#4a5a75'), 'sauge':('Vert sauge','أخضر فاتح','#8ea386'), 'rouille':('Rouille','قرميدي','#a9501f'),
  'chocolat':('Marron chocolat','بني شوكولاتة','#3b2a22'),
+ 'kaki':('Kaki','كاكي','#8a866b'),
  'prune':('Prune','برقوقي','#6e5660'), 'bleu':('Bleu','أزرق','#6a7f9e'), 'grisbleu':('Gris bleuté','رمادي مزرق','#6d7a80'),
 }
 SH=[40,41,42,43,44,45]  # pointures provisoires (patron 30/11), en attendant celles du client
@@ -47,6 +48,7 @@ M = [  # (modèle, réf client, cat, sous-cat, prix DH, tailles, fr, ar, couleur
  ('rf800','RF:800','chaussures','mules',349,[40,41,42,43,44],'Sabot en cuir grainé à boucle','صابو جلد محبب بإبزيم',['beige','marine','marron','noir']),
  ('sabot','','chaussures','mules',369,[40,41,42,43,44],'Sabot 100 % cuir, semelle EVA','صابو جلد 100% بنعل خفيف EVA',['brun','noir']),
  ('bdaim','','vestes','blousons',690,['M','L','XL','XXL','3XL','4XL'],'Blouson zippé effet daim, coupe slim','جاكيت بسحاب بملمس الشمواه، قصة ضيقة',['chocolat']),
+ ('bpied','','vestes','blousons',449,['L','XL','XXL','3XL'],'Bomber zippé à fines rayures','بومبر بسحاب بخطوط رفيعة',['kaki','marine']),
 ]
 OLD={'bdaim':840}  # prix barré fixé par le patron (14/12), à la place de la règle de js/site.js
 here=os.path.dirname(os.path.abspath(__file__)); out=[]
